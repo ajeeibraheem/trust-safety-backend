@@ -1,0 +1,118 @@
+openapi: 3.0.3
+info:
+  title: Social Media API
+  version: 1.0.0
+  description: |
+    REST API for posts, comments, resumable uploads. Includes retry semantics and rate limit headers.
+servers:
+  - url: http://localhost:8080
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  headers:
+    RateLimit-Limit:
+      schema: { type: integer }
+    RateLimit-Remaining:
+      schema: { type: integer }
+    RateLimit-Reset:
+      schema: { type: integer, description: seconds until reset }
+  responses:
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        RateLimit-Limit: { $ref: '#/components/headers/RateLimit-Limit' }
+        RateLimit-Remaining: { $ref: '#/components/headers/RateLimit-Remaining' }
+        RateLimit-Reset: { $ref: '#/components/headers/RateLimit-Reset' }
+security:
+  - bearerAuth: []
+paths:
+  /api/uploads:
+    post:
+      summary: Start resumable upload
+      parameters:
+        - in: query
+          name: length
+          schema: { type: integer, format: int64 }
+          required: true
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uploadId: { type: string, format: uuid }
+  /api/uploads/{uploadId}:
+    patch:
+      summary: Send chunk (idempotent)
+      parameters:
+        - in: path
+          name: uploadId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  offset: { type: integer }
+    post:
+      summary: Complete upload & create post
+      parameters:
+        - in: path
+          name: uploadId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: accountId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: caption
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Created }
+  /api/posts:
+    get:
+      summary: List posts (cursor)
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: OK
+          headers:
+            RateLimit-Limit: { $ref: '#/components/headers/RateLimit-Limit' }
+            RateLimit-Remaining: { $ref: '#/components/headers/RateLimit-Remaining' }
+            RateLimit-Reset: { $ref: '#/components/headers/RateLimit-Reset' }
+    post:
+      summary: Create post (direct path)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accountId: { type: string, format: uuid }
+                caption: { type: string }
+                originalPath: { type: string }
+      responses:
+        '201': { description: Created }

@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "blhoEE3pcfE=",
+  "success": true,
+  "projectFilePath": "/Users/ajeeibraheem/Downloads/trust-safety-backend/src/Application/Application.csproj",
+  "expectedPackageFiles": [
+    "/Users/ajeeibraheem/.nuget/packages/fluentvalidation/11.9.0/fluentvalidation.11.9.0.nupkg.sha512",
+    "/Users/ajeeibraheem/.nuget/packages/mediatr/11.1.0/mediatr.11.1.0.nupkg.sha512",
+    "/Users/ajeeibraheem/.nuget/packages/mediatr.contracts/1.0.1/mediatr.contracts.1.0.1.nupkg.sha512"
+  ],
+  "logs": []
+}

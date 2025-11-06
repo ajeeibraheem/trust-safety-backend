@@ -1,0 +1,8 @@
+- CQRS + Event Sourcing in PostgreSQL; EF Core read models.
+- Cursor pagination; sort by comment count then recency.
+- Resumable uploads (TUS-like); in prod use S3 multipart with checksums.
+- Slow/unstable internet: small chunks, exponential backoff, idempotency.
+- Rate limits per-IP; heuristics for suspicious UAs/device IDs; headers for visibility.
+- Moderation adapters: YOLO/ONNX or SafeSearch-like external service.
+- Observability: OpenTelemetry traces; Prometheus metrics; Grafana; Jaeger.
+- GDPR delete via AccountDeleted event and worker purge hooks.
